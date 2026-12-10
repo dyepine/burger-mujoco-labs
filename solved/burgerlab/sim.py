@@ -7,9 +7,9 @@ from random import Random
 
 import mujoco
 
-from scenarios import CLEAN
+from .scenarios import CLEAN
 
-WORLD = Path(__file__).resolve().parent / "world"
+WORLD = Path(__file__).resolve().parents[1] / "world"
 RADIUS = 0.033
 TRACK = 0.16
 CELL_SIZE = 0.50

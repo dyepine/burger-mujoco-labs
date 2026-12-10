@@ -19,7 +19,8 @@ def _notebook_namespace(path, _modified):
 
 
 def notebook_function(module_file, name):
-    path = Path(module_file).with_suffix(".ipynb")
+    module_path = Path(module_file).resolve()
+    path = module_path.parents[1] / module_path.with_suffix(".ipynb").name
     # После сохранения ячейки следующий вызов загружает её новую версию.
     function = _notebook_namespace(path, path.stat().st_mtime_ns).get(name)
     if not callable(function):

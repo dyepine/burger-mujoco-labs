@@ -22,7 +22,7 @@ TurtleBot3 Burger должен доехать до цели за перегор�
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade "pip>=25.1"
 .\.venv\Scripts\python.exe -m pip install --group lab
-.\.venv\Scripts\python.exe demo.py
+.\.venv\Scripts\python.exe -m burgerlab.demo
 ```
 
 **Linux и macOS.** Запустите в каталоге репозитория:
@@ -31,12 +31,12 @@ py -3.12 -m venv .venv
 python3 -m venv .venv
 .venv/bin/python -m pip install --upgrade 'pip>=25.1'
 .venv/bin/python -m pip install --group lab
-.venv/bin/python demo.py
+.venv/bin/python -m burgerlab.demo
 ```
 
 Демо записывает `output/demo.csv`. Обычный запуск проверяет движение по прямой,
 разворот, контакт со стеной и сброс сцены. Для 3D-окна передайте `--view`
-скрипту `demo.py`. Графический режим нужен только для просмотра.
+команде запуска `burgerlab.demo`. Графический режим нужен только для просмотра.
 Установка и демонстрация без окна проверены на Linux с Python 3.10.
 Батники и графическое окно на Windows ещё предстоит проверить.
 
@@ -82,7 +82,7 @@ python3 -m venv .venv
 
 ## Файлы стенда
 
-- `sim.py` загружает модель, управляет временем симуляции.
+- `burgerlab/sim.py` загружает модель, управляет временем симуляции.
 - `world/warehouse.txt` задаёт перегородку, старт и цель. Стены 3D-сцены
   строятся из этой же карты. Исходные файлы Burger, авторство и лицензия
   находятся в [world/burger](world/burger/README.md).
@@ -92,18 +92,19 @@ python3 -m venv .venv
 
 ## Запуск отдельного опыта из терминала
 
-Откройте нужный `lab0N.py`, выберите параметры в блоке
-`if __name__ == "__main__":` в конце файла и запустите этот файл
-интерпретатором из `.venv`. Приведённые в файлах исходные значения
-запускают стандартные проверки и сравнения.
+Параметры отдельных опытов находятся в конце файлов `burgerlab/lab0N.py`.
+Для запуска из папки выбранной версии выполните команду
+`.venv/bin/python -m burgerlab.lab0N`, подставив номер работы вместо `N`.
+На Windows используйте `run.bat -m burgerlab.lab0N`.
+Исходные значения запускают стандартные проверки и сравнения.
 В студенческой версии сначала заполните и сохраните функции для выбранного опыта по шагам соответствующего ноутбука.
 
 | Файл | Как выбрать один опыт в конце файла |
 | --- | --- |
-| `lab01.py` | Поставьте `"kinematics"`, `"odometry"` или `"square"` вместо `"all"`. Для одного заезда одометрии задайте `scenarios = (NOISY,)` и, например, `commands = ((4, 4, 100), (0, 0, 30))`. В тройке указаны скорости левого и правого колёс и число шагов. |
-| `lab02.py` | Задайте `start = (x, y, курс)` и `goal = (x, y)`. Для одного заезда оставьте один режим, например `modes = ("feedback",)`, и один сценарий привода, например `scenarios = (WEAK_RIGHT,)`. |
-| `lab03.py` | Задайте `grid = load_map(WORLD / "search_comparison.txt")` или свою карту строками с `S` и `G`. Выберите `heuristic = manhattan` или `heuristic = zero_heuristic`. Один поиск печатает путь и число раскрытий. |
-| `lab04.py` | Задайте карту в `grid`, одно разбиение в `layout` (`"all_cells"` или `"merged"`) и время удержания в секундах в `hold`. |
+| `burgerlab/lab01.py` | Поставьте `"kinematics"`, `"odometry"` или `"square"` вместо `"all"`. Для одного заезда одометрии задайте `scenarios = (NOISY,)` и, например, `commands = ((4, 4, 100), (0, 0, 30))`. В тройке указаны скорости левого и правого колёс и число шагов. |
+| `burgerlab/lab02.py` | Задайте `start = (x, y, курс)` и `goal = (x, y)`. Для одного заезда оставьте один режим, например `modes = ("feedback",)`, и один сценарий привода, например `scenarios = (WEAK_RIGHT,)`. |
+| `burgerlab/lab03.py` | Задайте `grid = load_map(WORLD / "search_comparison.txt")` или свою карту строками с `S` и `G`. Выберите `heuristic = manhattan` или `heuristic = zero_heuristic`. Один поиск печатает путь и число раскрытий. |
+| `burgerlab/lab04.py` | Задайте карту в `grid`, одно разбиение в `layout` (`"all_cells"` или `"merged"`) и время удержания в секундах в `hold`. |
 
 Консольные команды читают определения из сохранённых ячеек заданий.
 Оставляйте импорты и определения функций в этих ячейках и сохраняйте
@@ -114,7 +115,7 @@ python3 -m venv .venv
 Для запуска с окном добавьте `--view` в командной строке или
 передайте `view_speed` при вызове `main()` из Python.
 
-Циклы заездов показаны в ноутбуках. `experiments.py` подготавливает
+Циклы заездов показаны в ноутбуках. `burgerlab/experiments.py` подготавливает
 сцены для общих прогонов и запускает проверки. Данные
 остаются в Python. В лабах 1, 2 и 4 `collect_sample()` добавляет
 измерение в список `samples`, а функция анализа читает этот список
@@ -130,9 +131,9 @@ python3 -m venv .venv
 
 | ОС | Команда |
 | --- | --- |
-| Linux | `.venv/bin/python lab01.py --square` |
-| Windows PowerShell | `.\.venv\Scripts\python.exe lab01.py --square` |
-| macOS | `.venv/bin/mjpython lab01.py --square` |
+| Linux | `.venv/bin/python -m burgerlab.lab01 --square` |
+| Windows PowerShell | `.\.venv\Scripts\python.exe -m burgerlab.lab01 --square` |
+| macOS | `.venv/bin/mjpython -m burgerlab.lab01 --square` |
 
 Тот же опыт есть в [версии с готовыми решениями](../solved/README.md#ручной-квадрат-в-лабе-1).
 
@@ -145,7 +146,7 @@ python3 -m venv .venv
 Короткий пример проезда есть в первой исполняемой ячейке ЛР1.
 
 ```python
-from sim import DT, Simulator
+from burgerlab.sim import DT, Simulator
 
 sim = Simulator()
 robot = sim.robot
@@ -177,5 +178,5 @@ print(left_angle, right_angle)
   а `sim.hit_wall` показывает, был ли контакт со стеной после сброса.
 
 В лабах 1, 2 и 4 команды, шаг мира и чтение энкодеров видны прямо в цикле.
-Для просмотра используется та же симуляция через контекст из `render.py`.
+Для просмотра используется та же симуляция через контекст из `burgerlab/render.py`.
 Лаба 3 считает путь по готовой карте.

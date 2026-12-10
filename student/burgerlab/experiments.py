@@ -2,8 +2,8 @@
 
 from math import isclose
 
-from render import manual_simulation, show_route
-from sim import RADIUS, TRACK, WORLD, cell_center, find_cell, load_map
+from .render import manual_simulation, show_route
+from .sim import RADIUS, TRACK, WORLD, cell_center, find_cell, load_map
 
 WHEEL_COMMANDS = ((4, 4, 160), (2, 4, 100), (0, 0, 30))
 GOAL_START = (0.25, 1.25, 0.0)

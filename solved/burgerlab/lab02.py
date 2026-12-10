@@ -2,12 +2,12 @@
 
 from math import atan2, hypot, pi
 
-from experiments import GOAL, GOAL_START, GOAL_MODES
-from lab01 import odometry_step, wheel_velocity
-from notebook_cli import notebook_exercises, notebook_function
-from render import parse_view_args, simulation
-from scenarios import CLEAN, WEAK_RIGHT
-from sim import DT, wrap
+from .experiments import GOAL, GOAL_START, GOAL_MODES
+from .lab01 import odometry_step, wheel_velocity
+from .notebook_cli import notebook_exercises, notebook_function
+from .render import parse_view_args, simulation
+from .scenarios import CLEAN, WEAK_RIGHT
+from .sim import DT, wrap
 
 GOAL_TOLERANCE = 0.025
 V_LIMIT = 0.15

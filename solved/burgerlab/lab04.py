@@ -2,14 +2,14 @@
 
 from math import atan2, hypot
 
-from experiments import HOLD, LOOKAHEAD
-from lab01 import odometry_step, wheel_velocity
-from lab02 import GOAL_TOLERANCE, V_LIMIT, heading_rate
-from lab03 import astar, manhattan
-from notebook_cli import notebook_exercises, notebook_function
-from render import parse_view_args, simulation
-from scenarios import CLEAN
-from sim import WORLD, cell_center, find_cell, load_map, wrap
+from .experiments import HOLD, LOOKAHEAD
+from .lab01 import odometry_step, wheel_velocity
+from .lab02 import GOAL_TOLERANCE, V_LIMIT, heading_rate
+from .lab03 import astar, manhattan
+from .notebook_cli import notebook_exercises, notebook_function
+from .render import parse_view_args, simulation
+from .scenarios import CLEAN
+from .sim import WORLD, cell_center, find_cell, load_map, wrap
 
 DRIVE_SPEED = 0.10
 TURN_SPEED = 0.65

@@ -3,7 +3,7 @@
 Модель, базовая сцена, меши и лицензия скопированы без правок из
 [ROBOTIS-GIT/robotis_mujoco_menagerie](https://github.com/ROBOTIS-GIT/robotis_mujoco_menagerie/tree/d8344c0dbe7a00208d0301111523dde65efc174a/robotis_tb3),
 коммит `d8344c0dbe7a00208d0301111523dde65efc174a`. Лицензия Apache-2.0 лежит рядом.
-Склад добавляется к базовой сцене в `sim.py` из карты `world/warehouse.txt`.
+Склад добавляется к базовой сцене в `burgerlab/sim.py` из карты `world/warehouse.txt`.
 
 При загрузке учебный стенд повышает коэффициент скоростного привода до 1,0,
 задаёт эллиптический конус трения и коэффициент скольжения шин 5,0. Штатная

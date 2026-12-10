@@ -1,9 +1,9 @@
 """Лабораторная 3. Поиск пути алгоритмом A*."""
 
-from experiments import draw_path, run_search
-from notebook_cli import notebook_exercises, notebook_function
-from render import parse_view_args, show_route
-from sim import WORLD, cell_center, find_cell, load_map
+from .experiments import draw_path, run_search
+from .notebook_cli import notebook_exercises, notebook_function
+from .render import parse_view_args, show_route
+from .sim import WORLD, cell_center, find_cell, load_map
 
 
 def neighbors(grid, cell):

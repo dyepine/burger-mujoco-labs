@@ -6,7 +6,7 @@ if not exist ".venv\Scripts\python.exe" (
     exit /b 1
 )
 if "%~1"=="" (
-    ".venv\Scripts\python.exe" demo.py
+    ".venv\Scripts\python.exe" -m burgerlab.demo
 ) else (
     ".venv\Scripts\python.exe" %*
 )

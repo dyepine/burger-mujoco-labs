@@ -2,11 +2,11 @@
 
 from math import hypot, isclose, sqrt
 
-from experiments import WHEEL_COMMANDS, run_odometry, run_odometry_square
-from notebook_cli import notebook_exercises, notebook_function
-from render import simulation, view_parser
-from scenarios import CLEAN, NOISY
-from sim import RADIUS, wrap
+from .experiments import WHEEL_COMMANDS, run_odometry, run_odometry_square
+from .notebook_cli import notebook_exercises, notebook_function
+from .render import simulation, view_parser
+from .scenarios import CLEAN, NOISY
+from .sim import RADIUS, wrap
 
 
 def wheel_velocity(v, omega):

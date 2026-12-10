@@ -6,7 +6,7 @@ if not exist ".venv\Scripts\python.exe" (
     exit /b 1
 )
 if "%~1"=="" (
-    ".venv\Scripts\python.exe" run_all.py
+    ".venv\Scripts\python.exe" -m burgerlab.run_all
 ) else (
     ".venv\Scripts\python.exe" %*
 )

@@ -2,8 +2,8 @@
 
 from math import hypot
 
-from render import parse_view_args, simulation
-from sim import save_csv, wrap
+from .render import parse_view_args, simulation
+from .sim import save_csv, wrap
 
 
 def run(sim, *, check_wall=True):

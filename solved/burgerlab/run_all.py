@@ -1,10 +1,7 @@
 """Запустить четыре готовые лабораторные по очереди."""
 
-import lab01
-import lab02
-import lab03
-import lab04
-from render import parse_view_args
+from . import lab01, lab02, lab03, lab04
+from .render import parse_view_args
 
 
 if __name__ == "__main__":

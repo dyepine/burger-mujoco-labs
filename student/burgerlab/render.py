@@ -8,7 +8,7 @@ from queue import Empty, SimpleQueue
 from threading import enumerate as active_threads
 from time import perf_counter, sleep
 
-from sim import DT, Simulator
+from .sim import DT, Simulator
 
 
 def _positive_speed(value):
