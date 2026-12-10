@@ -20,5 +20,4 @@ TurtleBot3 Burger. Из программы можно
 
 [**Начать практикум**](student/README.md) · [Посмотреть готовые решения](solved/README.md)
 
-[Справка по симулятору и консольному запуску](docs/SIMULATOR.md) ·
-[Происхождение и лицензия модели Burger](student/world/burger/README.md)
+[Справка по симулятору и консольному запуску](docs/SIMULATOR.md)
