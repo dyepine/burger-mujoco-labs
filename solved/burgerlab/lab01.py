@@ -97,7 +97,8 @@ def main(
         if experiment in ("all", "kinematics"):
             results["kinematics"] = run_kinematics(sim, forward, inverse)
             for name, v, omega, v_enc, omega_enc, *_ in results["kinematics"]:
-                print(f"{name}: команда ({v:.3f}, {omega:.3f}), энкодеры ({v_enc:.3f}, {omega_enc:.3f})")
+                print(f"{name}: команда ({v:.3f} м/с, {omega:.3f} рад/с), "
+                      f"энкодеры ({v_enc:.3f} м/с, {omega_enc:.3f} рад/с)")
         if experiment in ("all", "odometry"):
             results["odometry"] = run_odometry(
                 sim, drive_odometry, update, collect, scenarios=scenarios, commands=commands,

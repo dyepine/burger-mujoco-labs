@@ -21,9 +21,11 @@
 \setlength{\belowdisplayskip}{5pt plus 2pt}
 \setlength{\abovedisplayshortskip}{3pt plus 2pt}
 \setlength{\belowdisplayshortskip}{4pt plus 2pt}
-\captionsetup{font=small,skip=4pt}
-\renewcommand{\theequation}{3.\arabic{equation}}
-\renewcommand{\thefigure}{3.\arabic{figure}}
+
+\DeclareCaptionLabelSeparator{dash}{~---~}
+\captionsetup{font=small,skip=4pt,labelsep=dash,hypcap=false}
+\captionsetup[figure]{name=Рисунок,justification=centering}
+\captionsetup[table]{name=Таблица,justification=raggedright,singlelinecheck=false}
 
 \newcommand{\topic}[1]{%
   \par\addvspace{0.65\baselineskip}%
@@ -66,7 +68,7 @@
 квадраты и заменяет координаты номером клетки. Так поиск
 получает конечный набор положений с четырьмя возможными
 направлениями шага. На карте склада из 35 клеток со стороной
-\(0{,}5\) м для поиска доступна 31 проходимая клетка.
+\(0{,}5\)~м для поиска доступна 31 проходимая клетка.
 
 Размер клетки определяет, насколько подробно карта передаёт
 геометрию склада. Мелкие клетки позволяют точнее изобразить
@@ -86,7 +88,7 @@
 клетку. Координаты клетки \((r,c)\) (\code{row, col}) считаем
 с нуля, строки сверху вниз, столбцы слева направо.
 
-Посмотрим на карту слева на рис.~\ref{fig:grid-graph}. Из
+Посмотрим на карту слева на рисунке~\ref{fig:grid-graph}. Из
 старта \((0,0)\) можно пойти вправо в \((0,1)\) или вниз
 в \((1,0)\). Для любой клетки правило то же. Можно шагнуть в
 проходимую клетку с общей стороной. Такие клетки называем
@@ -95,7 +97,7 @@
 На схеме справа оставим только места, где может находиться
 робот, и переходы между ними. Каждую проходимую клетку
 изобразим точкой, соседние точки соединим линией. Такая
-схема называется \textbf{графом}. Её точки~--- \textbf{вершины},
+схема называется \textbf{графом} \hyperlink{ref-cs188-graph}{[1, §~1.2]}. Её точки~--- \textbf{вершины},
 линии~--- \textbf{рёбра}. По каждому ребру можно сделать
 шаг в обе стороны. \textbf{Вес ребра} задаёт стоимость одного
 перехода. На нашей карте этот вес равен \(1\) для всех рёбер.
@@ -120,7 +122,7 @@
     \node[font=\small] at (1.5,3.4) {Граф переходов};
   \end{scope}
 \end{tikzpicture}
-\captionof{figure}{Точки обозначают вершины, линии~--- рёбра.}
+\captionof{figure}{Клеточная карта и соответствующий граф}
 \label{fig:grid-graph}
 \end{center}
 
@@ -145,7 +147,7 @@
 равна \(d\), то путь через \(u\) к соседу \(v\) имеет стоимость
 \(d+w(u,v)\), где \(w(u,v)\)~--- вес перехода.
 
-После раскрытия старта на рис.~\ref{fig:grid-graph} получаем
+После раскрытия старта на рисунке~\ref{fig:grid-graph} получаем
 два продолжения, вправо и вниз. Дейкстра выбирает из таких
 вариантов путь с наименьшей стоимостью
 \hyperlink{ref-cs188-ucs}{[1, §~1.3.3]}.
@@ -195,6 +197,7 @@
 }
 \newpage
 \subtopic{Пример работы Дейкстры}
+На рисунке~\ref{fig:weighted-graph} числа у рёбер обозначают их веса.
 
 \begin{center}
 \begin{tikzpicture}[x=15mm,y=8mm,every node/.style={inner sep=2pt}]
@@ -207,25 +210,32 @@
   \draw (a) -- node[below] {\(1\)} (b);
   \draw (b) -- node[right] {\(1\)} (goal);
 \end{tikzpicture}
-\captionof{figure}{Учебный граф с разными весами рёбер.}
+\captionof{figure}{Учебный граф с разными весами рёбер}
 \label{fig:weighted-graph}
 \end{center}
 
-На рис.~\ref{fig:weighted-graph} Дейкстра начинает с записи
-для старта \(S\) со стоимостью \(0\). В таблице каждая
+Поиск начинается с записи
+для старта \(S\) со стоимостью \(0\). В таблице~\ref{tab:queue} каждая
 запись содержит вершину и стоимость пути до неё. Приоритет
 равен этой стоимости.
 
-\begin{center}
-\begin{tabular}{@{}ll@{}}
-\textbf{Извлекли} & \textbf{Очередь после шага} \\
+\par\smallskip\noindent
+\begin{minipage}{\linewidth}
+\captionof{table}{Очередь поиска Дейкстры по шагам}
+\label{tab:queue}
+
+\small
+\begin{tabular}{|l|l|}
+\hline
+\multicolumn{1}{|c|}{Извлечённая запись} & \multicolumn{1}{c|}{Очередь после шага} \\
 \hline
 \((S,0)\) & \((A,1), (G,5)\) \\
 \((A,1)\) & \((B,2), (G,5)\) \\
 \((B,2)\) & \((G,3), (G,5)\) \\
-\((G,3)\) & Поиск завершён
+\((G,3)\) & Поиск завершён \\
+\hline
 \end{tabular}
-\end{center}
+\end{minipage}\par\smallskip
 
 При раскрытии \(B\) нашли путь до \(G\) с меньшей стоимостью
 и обновили её предка. Извлечение актуальной записи цели
@@ -284,7 +294,7 @@
 оценивает длину пути без учёта обхода
 \hyperlink{ref-cs188}{[1, §~1.4.1]}.
 
-На рис.~\ref{fig:grid-graph} для соседа старта \((0,1)\)
+На рисунке~\ref{fig:grid-graph} для соседа старта \((0,1)\)
 получаем \(g=1\). До цели \((2,2)\) остаётся изменить строку
 на две единицы, столбец~--- на одну. Тогда \(h=3\)
 и \(f=1+3=4\). В псевдокоде это запись \((4,1,(0,1))\)
@@ -311,7 +321,7 @@ Python сравнивает кортежи по первому различаю�
 старт с \(g=0\), \(f=h\). Предок старта равен \code{None}.
 
 \textbf{Пример извлечения.}
-На рис.~\ref{fig:grid-graph} из старта \((0,0)\) доступны \((0,1)\)
+На рисунке~\ref{fig:grid-graph} из старта \((0,0)\) доступны \((0,1)\)
 и \((1,0)\).
 Для цели \((2,2)\) их записи имеют вид
 \[
@@ -386,27 +396,30 @@ Python сравнивает кортежи по первому различаю�
 отмечают промежуточные клетки пути.
 
 \topic{Представление результатов работы и выводы}
-Перенесите числа из вывода ноутбука в таблицу.
-\par\smallskip
-{\centering
+Перенесите числа из вывода ноутбука в таблицу~\ref{tab:search-results}.
+\par\smallskip\noindent
+\begin{minipage}{\linewidth}
+\captionof{table}{Результаты поиска на карте без препятствий}
+\label{tab:search-results}
+
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{|l|c|c|}
 \hline
-Эвристика & Переходов & Раскрытий \\
+\multicolumn{1}{|c|}{Эвристика} & Число переходов & Число раскрытий \\
 \hline
 Нулевая & & \\
 \hline
 Манхэттенская & & \\
 \hline
-\end{tabular}\par}
-\smallskip
+\end{tabular}
+\end{minipage}\par\smallskip
 Сравните длины путей и число раскрытий. Для северного и
 восточного соседей старта выпишите записи очереди в обоих
 запусках и объясните порядок извлечения. Сохраните ноутбук.
 ЛР4 вызовет сохранённый A* на своей карте и переведёт клетки
 пути в координаты их центров.
 
-\topic{Литература}
+\topic{Список использованных источников}
 {\small\urlstyle{same}\noindent
 \hypertarget{ref-cs188-graph}{[1]} UC Berkeley, CS 188.
 State Spaces, §~1.2.
@@ -425,9 +438,5 @@ URL: \url{https://docs.python.org/3.12/library/heapq.html} \mbox{(дата об�
 \hypertarget{ref-python}{[3]} Python 3.12. Expressions,
 §~6.10.1, сравнение последовательностей.
 URL: \url{https://docs.python.org/3.12/reference/expressions.html#value-comparisons} \mbox{(дата обращения: 09.12.2026)}.\par
-\noindent
-\hypertarget{ref-ucr}{[4]} UC Riverside, EE 144.
-Lab 5. Discrete Planning, Overview, Point A*.
-URL: \url{https://sites.google.com/ucr.edu/ee144/labs/lab5} \mbox{(дата обращения: 09.12.2026)}.\par
 }
 \end{document}
