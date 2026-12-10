@@ -1,0 +1,459 @@
+\documentclass[11pt,a5paper]{article}
+\usepackage[margin=14.5mm,footskip=8mm]{geometry}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{russian}
+\setotherlanguage{english}
+\setmainfont{Liberation Serif}
+\setsansfont{Liberation Sans}
+\setmonofont{DejaVu Sans Mono}
+\usepackage{amsmath,amssymb}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{xurl}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Лабораторная работа 1. Кинематика и одометрия TurtleBot3 Burger}}
+
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0.25em}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{5pt plus 2pt}
+\setlength{\belowdisplayskip}{5pt plus 2pt}
+\setlength{\abovedisplayshortskip}{3pt plus 2pt}
+\setlength{\belowdisplayshortskip}{4pt plus 2pt}
+\captionsetup{font=small,skip=4pt}
+\renewcommand{\theequation}{1.\arabic{equation}}
+\renewcommand{\thefigure}{1.\arabic{figure}}
+\renewcommand{\thetable}{1.\arabic{table}}
+
+\newcommand{\topic}[1]{%
+  \par\addvspace{0.65\baselineskip}%
+  {\centering\bfseries\MakeUppercase{#1}\par}%
+  \nobreak\vspace{0.25\baselineskip}}
+\newcommand{\subtopic}[1]{%
+  \par\addvspace{0.65\baselineskip}%
+  {\centering\bfseries #1\par}%
+  \nobreak\vspace{0.25\baselineskip}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\pos}[1]{\mathbf{p}^{\mathrm{#1}}}
+\newcommand{\xy}[1]{\mathbf{q}^{\mathrm{#1}}}
+
+\begin{document}
+\begin{center}
+  \textbf{Работа 1}\par
+  \smallskip
+  {\Large\bfseries КИНЕМАТИКА И ОДОМЕТРИЯ\par}
+  \smallskip
+  {\large TurtleBot3 Burger\par}
+  \smallskip\hrule
+\end{center}
+
+\noindent\textit{\textbf{Цель работы.}
+Ознакомление с принципами колёсной одометрии и исследование точности
+восстановления траектории мобильного робота по показаниям энкодеров.}
+
+\topic{Оборудование, приборы и принадлежности}
+Виртуальный стенд включает модель TurtleBot3 Burger с двумя ведущими
+колёсами и энкодерами. Радиус колеса \(r=0{,}033\) м.
+Для автоматического и ручного заездов используем сцены MuJoCo,
+для запуска опытов и обработки данных~--- ноутбук \code{lab01.ipynb}.
+
+\topic{Введение}
+\textbf{Одометрия}~--- оценка изменения позы робота (его положения
+и ориентации) путём последовательного учёта его перемещений и поворотов.
+
+\textbf{Колёсная одометрия}~--- вид одометрии, в котором перемещения
+и повороты робота рассчитывают по измеренным углам поворота колёс
+\hyperlink{ref-shipitko}{\mbox{[1, слайд~25]}}
+\hyperlink{ref-martynenko}{\mbox{[2, §~4.2]}}.
+
+Поворот колеса измеряет \textbf{энкодер}~--- датчик, преобразующий
+вращение вала в электрический сигнал \hyperlink{ref-fedorova}{[3]}.
+В MuJoCo роль показания энкодера играет накопленный угол поворота
+колеса в радианах.
+
+\newpage
+\subtopic{1. Кинематика дифференциального робота}
+Рассматриваем плоское движение Burger. Его два ведущих колеса
+расположены на одной оси и приводятся независимо.
+Отрезок между центрами колёс имеет длину \(L=0{,}16\) м (колея),
+его середину обозначим \(C\). Поза \(\mathbf p=(x,y,\theta)\)
+в мировой системе MuJoCo включает координаты \(x,y\) точки \(C\)
+в метрах и курс \(\theta\) в радианах. Курс отсчитываем от оси \(+x\)
+против часовой стрелки до направления вперёд вдоль корпуса.
+
+При качении без проскальзывания центр колеса движется вдоль его
+плоскости и за оборот проходит \(2\pi r\), где \(r=0{,}033\) м~---
+радиус колеса. Пусть
+\(\omega_L,\omega_R\)~--- угловые скорости левого и правого колёс,
+положительные при вращении вперёд. Тогда продольные скорости их
+центров равны \(v_L=r\omega_L\) и \(v_R=r\omega_R\)
+\hyperlink{ref-correll}{[4, §~3.2.2]}.
+
+По вращению колёс найдём продольную скорость \(v\) точки \(C\)
+и угловую скорость корпуса \(\omega=\mathrm{d}\theta/\mathrm{d}t\).
+
+\begin{center}
+\begin{tikzpicture}[x=8mm,y=6.7mm,>=Latex,every node/.style={font=\small}]
+  \draw[fill=black!6] (-1,-0.75) rectangle (1.2,0.75);
+  \draw[densely dashed] (0,-1.01) -- (0,1.01);
+  \fill (-0.4,0.68) rectangle (0.4,0.92);
+  \fill (-0.4,-0.92) rectangle (0.4,-0.68);
+  \draw[<->] (-1.35,-0.8) -- node[left] {$L$} (-1.35,0.8);
+  \draw[->] (0,0.8) -- (1.7,0.8) node[right] {\(v_L\)};
+  \draw[->] (0,-0.8) -- (3.14,-0.8) node[right] {\(v_R\)};
+  \draw[->] (0,0) -- (2.42,0) node[right] {\(v\)};
+  \fill (0,0) circle (1.3pt) node[below right] {\(C\)};
+  \draw[->] (-0.48,0.2) arc[start angle=155,end angle=246,radius=0.56];
+  \node[inner sep=0pt] at (-0.53,0.46) {\(+\omega\)};
+\end{tikzpicture}
+\captionof{figure}{Вид сверху.
+При \(\omega>0\) корпус поворачивает против часовой стрелки.}
+\label{fig:wheels}
+\end{center}
+
+Поступательное движение корпуса даёт обоим центрам колёс одну
+и ту же скорость \(v\). Вращение вокруг вертикальной оси через \(C\)
+добавляет каждому центру скорость по касательной
+\hyperlink{ref-kirichenko}{[5, §~9.1]}.
+Оба центра отстоят от \(C\) на \(L/2\), поэтому модуль каждой
+добавки равен \(\lvert\omega\rvert L/2\). При положительном \(\omega\)
+добавка для правого центра направлена вперёд, для левого~--- назад
+\hyperlink{ref-martynenko}{[2, §~2.1]}.
+\[
+  v_L=v-\omega L/2,\qquad v_R=v+\omega L/2.
+\]
+В сумме \(v_L+v_R=2v\) сокращаются вклады поворота. В разности
+\(v_R-v_L=L\omega\) сокращается общий перенос. Подставив
+\(v_L=r\omega_L\) и \(v_R=r\omega_R\), находим \(v,\omega\) по
+угловым скоростям колёс \hyperlink{ref-columbia}{[6, §~1]}.
+\begin{equation}\label{eq:forward}
+  v=\frac{r(\omega_L+\omega_R)}{2}, \qquad
+  \omega=\frac{r(\omega_R-\omega_L)}{L}.
+\end{equation}
+Обратная задача~--- найти угловые скорости колёс для заданных \(v,\omega\).
+\begin{equation}\label{eq:inverse}
+  \omega_L=\frac{v-L\omega/2}{r},\qquad
+  \omega_R=\frac{v+L\omega/2}{r}.
+\end{equation}
+
+\newpage
+\subtopic{2. Один шаг одометрии}
+За шаг \(\Delta t=0{,}02\) с между отсчётами левое и правое колёса
+поворачиваются на \(\Delta\varphi_L\) и \(\Delta\varphi_R\).
+При качении без проскальзывания их пути \(\Delta s_L,\Delta s_R\)
+равны
+\begin{equation}\label{eq:wheel-travel}
+  \Delta s_L=r\Delta\varphi_L,\qquad
+  \Delta s_R=r\Delta\varphi_R.
+\end{equation}
+Знак пути соответствует направлению вращения колеса. При буксовании
+часть вращения не приводит к продвижению, и \eqref{eq:wheel-travel}
+завышает модуль пути.
+
+Интегрируя \eqref{eq:forward} за шаг, получаем путь \(\Delta s\) точки \(C\)
+(плюс вперёд, минус назад) и изменение курса \(\Delta\theta\).
+\begin{equation}\label{eq:body-travel}
+  \Delta s=\frac{\Delta s_L+\Delta s_R}{2},\qquad
+  \Delta\theta=\frac{\Delta s_R-\Delta s_L}{L}.
+\end{equation}
+
+В пределах шага считаем скорости колёс постоянными. Тогда и угловая
+скорость корпуса постоянна, поэтому за полшага курс меняется
+на \(\Delta\theta/2\). Курс в середине шага обозначим \(\theta_m\).
+
+При движении с поворотом точка \(C\) описывает дугу. Её хорда
+параллельна касательной в середине дуги, где курс равен \(\theta_m\)
+(рис.~\ref{fig:chord}). При малом \(\lvert\Delta\theta\rvert\) длина
+хорды близка к \(\lvert\Delta s\rvert\).
+\begin{center}
+\begin{tikzpicture}[>=Latex,every node/.style={font=\small}]
+  \coordinate (start) at (-92:6);
+  \coordinate (midpoint) at (-72:6);
+  \coordinate (finish) at (-52:6);
+  \draw[thick] (start) arc[start angle=-92,end angle=-52,radius=6];
+  \draw[densely dashed,->,shorten >=2pt] (start) -- (finish);
+  \draw[thin,black!65,->] (midpoint) -- ++(1.58,0) node[right] {\(+x\)};
+  \draw[->] (midpoint) -- ++(18:1.55);
+  \draw[thin] (midpoint) ++(0:0.72) arc[start angle=0,end angle=18,radius=0.72];
+  \path (midpoint) -- ++(9:1.14) node[inner sep=0pt] {\(\theta_m\)};
+  \fill (start) circle (1.3pt) (midpoint) circle (1.3pt) (finish) circle (1.3pt);
+\end{tikzpicture}
+\captionof{figure}{Дуга движения точки \(C\) и смещение за шаг (штриховая стрелка)}
+\label{fig:chord}
+\end{center}
+Смещение раскладываем по осям \(x,y\) с помощью \(\Delta s\) и
+\(\theta_m\). Штрихи обозначают значения в конце шага,
+\(\operatorname{wrap}\) приводит курс к \([-\pi,\pi)\).
+\begin{equation}\label{eq:pose-step}
+\begin{aligned}
+  \theta_m&=\theta+\frac{\Delta\theta}{2},&
+  x'&=x+\Delta s\cos\theta_m,\\
+  \theta'&=\operatorname{wrap}(\theta+\Delta\theta),&
+  y'&=y+\Delta s\sin\theta_m .
+\end{aligned}
+\end{equation}
+На прямой \(\Delta\theta=0\), при повороте на месте \(\Delta s=0\).
+
+\textbf{Пример. Смещение по \(y\) при повороте.}
+Робот начинает шаг вдоль \(+x\), \(\theta=0\).
+Пусть \(\Delta\varphi_L=0{,}04\) рад и \(\Delta\varphi_R=0{,}08\) рад.
+По \eqref{eq:wheel-travel} и \eqref{eq:body-travel} получаем
+\(\Delta s=1{,}98\) мм и \(\Delta\theta=0{,}00825\) рад.
+К середине шага корпус уже повернулся влево на
+\(\theta_m=0{,}004125\) рад. Поэтому по \eqref{eq:pose-step}
+\(y'-y=\Delta s\sin\theta_m\approx8{,}2\) мкм.
+При расчёте по начальному курсу смещение по \(y\) получилось бы нулевым.
+
+\newpage
+\topic{Описание установки}
+В MuJoCo моделируется движение TurtleBot3 Burger по полу.
+У двух ведущих колёс отдельные приводы. Перед каждым шагом
+ноутбук задаёт их угловые скорости
+\(\omega_L^{\mathrm{cmd}},\omega_R^{\mathrm{cmd}}\) в рад/с.
+Симулятор рассчитывает движение колёс и корпуса с учётом
+контакта с полом. Накопленные углы поворота каждого колеса
+служат показаниями двух энкодеров в радианах.
+
+После каждого шага \(\Delta t=0{,}02\) с считываем из MuJoCo
+углы колёс и фактическую позу корпуса. В запись \(i\) списка \code{samples} входят
+время \(t_i\), эта эталонная поза \(\pos{MJ}_i\) и оценки
+\(\pos{cmd}_i,\pos{enc}_i\), обновлённые по исходным командам и
+показаниям энкодеров соответственно
+\hyperlink{ref-shipitko}{\mbox{[1, слайды~23 и~35]}}
+(рис.~\ref{fig:stand}). В начальной записи \(t_1=0\) обе оценки равны
+эталону.
+
+\begin{center}
+\begin{tikzpicture}[
+  x=1mm,y=1mm,>=Latex,
+  block/.style={draw,align=center,minimum height=10mm,text width=27mm,
+                inner xsep=1.3mm,font=\small},
+  channel/.style={font=\scriptsize,inner sep=1pt},
+  flow/.style={->}
+]
+  \node[block] (command) at (-36,0) {Ноутбук\\\(\omega_L^{\mathrm{cmd}},\omega_R^{\mathrm{cmd}}\)};
+  \node[block] (scenario) at (0,0) {Сценарий\\CLEAN / NOISY};
+  \node[block] (robot) at (36,0) {MuJoCo\\приводы и корпус};
+  \node[block] (bycommand) at (-36,-26) {Оценка позы\\по командам};
+  \node[block] (byencoder) at (0,-26) {Оценка позы\\по энкодерам};
+  \node[block] (truth) at (36,-26) {Эталонная поза\\корпуса};
+  \node[block,text width=48mm,fill=black!6] (record) at (0,-46)
+    {Запись в \code{samples}};
+
+  \draw[flow] (command) -- (scenario);
+  \draw[flow] (scenario) -- (robot);
+  \draw[flow] (command) -- node[channel,fill=white] {исходное задание} (bycommand);
+  \draw[flow] (robot.south) -- (36,-12) -| (byencoder.north);
+  \node[channel,above] at (16,-12) {углы колёс};
+  \draw[flow] (36,-12) -- node[channel,right] {поза} (truth.north);
+  \fill (36,-12) circle (1pt);
+  \draw[flow] (bycommand.south) |- (record.west);
+  \draw[flow] (byencoder.south) -- (record.north);
+  \draw[flow] (truth.south) |- (record.east);
+\end{tikzpicture}
+\captionof{figure}{Схема виртуальной установки и запись измерений}
+\label{fig:stand}
+\end{center}
+
+Для колеса \(j=L,R\) обозначим через \(\omega^{\mathrm{cmd}}_{j,i}\)
+исходное задание на интервал от \(t_{i-1}\) до \(t_i\), а через
+\(\varphi_{j,i}\)~--- отсчёт энкодера в момент \(t_i\).
+Для \(i\geq2\) в формулы \eqref{eq:wheel-travel}--\eqref{eq:pose-step}
+подставляем приращения углов
+\begin{equation}\label{eq:observations}
+\begin{aligned}
+\Delta\varphi^{\mathrm{cmd}}_{j,i}&=\omega^{\mathrm{cmd}}_{j,i}\Delta t,\\
+\Delta\varphi^{\mathrm{enc}}_{j,i}&=\varphi_{j,i}-\varphi_{j,i-1}.
+\end{aligned}
+\end{equation}
+\newpage
+\subtopic{Режимы работы стенда}
+В ячейке параметров ноутбука \code{drive\_mode} определяет,
+откуда поступают команды на колёса.
+
+\textbf{Автоматический заезд.} В режиме \code{automatic} команды задаём до запуска. Для
+каждого участка список \code{commands} хранит угловые скорости
+левого и правого колёс в рад/с и число шагов по \(0{,}02\) с.
+Ноутбук подаёт эти команды по очереди. В штатном заезде робот
+сначала едет прямо, затем поворачивает по дуге, а последние
+шаги выполняет с нулевой заданной скоростью. Запись завершается
+после последней команды из списка.
+
+Параметр \code{scenario} меняет условия привода. В \code{CLEAN}
+стенд передаёт команды без изменений. В \code{NOISY} он умножает
+команду каждому колесу на свой случайный коэффициент из
+\([0{,}95;\,1{,}05]\). Коэффициенты обновляются каждые \(0{,}5\) с
+модельного времени с начальным числом генератора 42. Один и тот
+же список команд в обоих сценариях позволяет сравнить, как
+эти возмущения влияют на оценки по командам и по энкодерам.
+
+\begin{center}
+\captionof{table}{Штатная последовательность для автоматических заездов}
+\label{tab:commands}
+\small
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{|l|c|c|r|c|}
+\hline
+Участок & \(\omega_L^{\mathrm{cmd}}\), рад/с & \(\omega_R^{\mathrm{cmd}}\), рад/с
+        & Шагов & Время, с \\
+\hline
+Прямая    & 4 & 4 & 160 & \(0\)--\(3{,}20\) \\
+Дуга      & 2 & 4 & 100 & \(3{,}20\)--\(5{,}20\) \\
+Остановка & 0 & 0 &  30 & \(5{,}20\)--\(5{,}80\) \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Ручной заезд по квадрату.} При запуске режима \code{square} открывается окно MuJoCo.
+Робот стоит у зелёной метки. Щёлкните по окну и задавайте
+движение клавишами. Стрелки вверх и вниз задают движение
+вперёд и назад, стрелки влево и вправо~--- поворот на месте.
+Команда сохраняется до следующего нажатия управляющей клавиши.
+Объезжаем островок по размеченному квадрату со стороной \(2\) м.
+У метки нажимаем пробел, ждём остановки и нажимаем Enter, чтобы
+закончить запись. Заезд проходит в \code{CLEAN}. По записи
+измеряем расстояние от финиша до старта и ошибки одометрии
+на финише.
+На macOS запускаем ручной заезд по отдельной инструкции в ноутбуке.
+
+\newpage
+\topic{Порядок выполнения работы}
+\begin{enumerate}
+  \setlength{\itemsep}{0.45em}
+  \item \textbf{Подготовка.} Начинаем с раздела «Из команды в измерение»,
+    где считываем показания энкодеров. Затем выполняем задания и
+    проверки по кинематике и шагу одометрии в порядке ячеек.
+
+  \item \textbf{Автоматический заезд.} Выбираем режим \code{automatic}
+    и сценарий \code{CLEAN}. До запуска прогнозируем знак изменения
+    курса на дуге по разности заданных скоростей колёс
+    (табл.~\ref{tab:commands}, формула~\eqref{eq:forward}).
+    Выполняем ячейки запуска и графиков. До смены сценария
+    заполняем две строки \code{CLEAN} в разделе «Выводы по своим
+    данным» и записываем три изменения курса на дуге.
+
+  \item \textbf{Второй заезд.} Меняем только \code{scenario}
+    на \code{NOISY}. Повторяем ячейки параметров, запуска
+    и графиков. Заполняем две строки \code{NOISY} и записываем
+    изменения курса на дуге по новым данным.
+
+  \item \textbf{Ручной квадрат.} Выбираем ручной режим
+    (\code{square}) и объезжаем островок по инструкции выше.
+    По записям определяем промах относительно стартовой метки
+    по \eqref{eq:closure} и ошибки одометрии на финише.
+\end{enumerate}
+
+\newpage
+\topic{Обработка результатов измерений}
+В записи \(i\) обозначим координаты \((x,y)\) из расчётов по командам
+и по энкодерам через \(\xy{cmd}_i,\xy{enc}_i\), а эталонные
+координаты~--- через \(\xy{MJ}_i\). Все они заданы в общей системе
+MuJoCo. Евклидова норма разности \(\|\cdot\|_2\) даёт расстояние
+между двумя положениями.
+
+\textbf{Ошибка положения.}
+Для каждой оценки \(m=\mathrm{cmd}\) или \(m=\mathrm{enc}\)
+сравниваем расчётное положение с эталоном в той же записи.
+Расстояние между ними~--- позиционная ошибка \(e_i^{(m)}\).
+\begin{equation}\label{eq:position-error}
+  e_i^{(m)}=\|\mathbf{q}^{(m)}_i-\xy{MJ}_i\|_2.
+\end{equation}
+Две кривые \(e_i^{(m)}\) от \(t_i\) показывают, как меняется
+позиционная ошибка каждой оценки в ходе заезда.
+
+Пусть \(N\)~--- число записей. Среднеквадратическая позиционная
+ошибка \(\mathrm{ATE}^{(m)}\) характеризует весь заезд.
+Ошибка \(e_{\mathrm{fin}}^{(m)}\) показывает, насколько точно
+оценено положение на финише.
+\begin{equation}\label{eq:ate}
+  \mathrm{ATE}^{(m)}=\sqrt{\frac{1}{N}\sum_{i=1}^{N}\bigl(e_i^{(m)}\bigr)^2},
+  \qquad e_{\mathrm{fin}}^{(m)}=e_N^{(m)}.
+\end{equation}
+
+\textbf{Ошибка курса на финише.}
+Сравниваем курс \(\theta_N^{(m)}\) с эталоном
+\(\theta_N^{\mathrm{MJ}}\). Ошибка \(e_\theta^{(m)}\)~--- угол
+кратчайшего поворота от эталонного направления к оценённому.
+Положительный знак соответствует повороту против часовой стрелки.
+\begin{equation}\label{eq:heading-error}
+  e_{\theta}^{(m)}=\operatorname{wrap}(\theta_N^{(m)}-\theta_N^{\mathrm{MJ}}).
+\end{equation}
+
+\textbf{Изменение курса на дуге.}
+Для каждого заезда берём курсы в начале и конце дуги
+(\(3{,}20\) и \(5{,}20\) с, \code{samples[160]} и \code{samples[260]}).
+В каждой из трёх серий (команды, энкодеры, MuJoCo) вычисляем
+\[
+  \Delta\theta_{\text{дуга}}
+  =\operatorname{wrap}(\theta_{\text{кон}}-\theta_{\text{нач}}).
+\]
+Здесь сравниваем два момента одной серии. В \eqref{eq:heading-error}
+сравниваем две серии в последней записи заезда.
+Записываем изменения курса в радианах, сверяем знак с прогнозом
+и определяем, какая оценка ближе к
+\(\Delta\theta_{\text{дуга}}\) из MuJoCo в каждом сценарии.
+В \code{CLEAN} стенд передаёт команды без сценарной поправки.
+При этом MuJoCo моделирует контакт колёс с полом, а измеренные
+скорости колёс могут отличаться от заданных.
+
+\newpage
+\subtopic{Промах на ручном квадрате}
+Промах \(d_{\mathrm{кв}}\) показывает, насколько далеко робот
+остановился от старта. Берём фактические координаты корпуса
+из первой и последней записей.
+\begin{equation}\label{eq:closure}
+  d_{\mathrm{кв}}=\|\xy{MJ}_N-\xy{MJ}_1\|_2.
+\end{equation}
+\textbf{Пример.}
+Робот стартовал в \((0;0)\) м и остановился в
+\((0{,}03;0{,}04)\) м. Промах относительно метки по
+\eqref{eq:closure} равен \(0{,}05\) м.
+Энкодерная одометрия оценила финиш как \((0{,}01;0{,}04)\) м.
+Её позиционная ошибка на финише по \eqref{eq:ate} равна \(0{,}02\) м.
+
+\topic{Представление результатов работы и выводы}
+Итог автоматических заездов включает три траектории для каждого
+сценария, график позиционных ошибок \eqref{eq:position-error}, ATE,
+позиционную ошибку и ошибку курса на финише, а также три изменения
+курса на дуге.
+Для ручного квадрата запишите промах относительно стартовой метки,
+две позиционные ошибки и две ошибки курса на финише. Таблица и вопросы для выводов даны в разделе
+«Выводы по своим данным» ноутбука.
+
+\newpage
+\topic{Литература}
+{\small\urlstyle{same}\noindent
+\hypertarget{ref-shipitko}{[1]} О. Шипитько.
+Кинематика и вероятностные модели движения.
+Лекция 3 курса «Моделирование колесных роботов». МФТИ, 2020.
+Слайды 23, 25, 35.
+URL: \url{https://speakerdeck.com/oleg_ht/liektsiia-3-kiniematika-i-vieroiatnostnyie-modieli-dvizhieniia} \mbox{(дата обращения: 09.12.2026)}.\par
+\noindent
+\hypertarget{ref-martynenko}{[2]} Ю. Г. Мартыненко.
+Управление движением мобильных колёсных роботов.
+Фундаментальная и прикладная математика. 2005. Т. 11, № 8.
+§ 2.1, с.~43 и § 4.2, с.~67--68.
+URL: \url{https://www.mathnet.ru/rus/fpm918} \mbox{(дата обращения: 09.12.2026)}.\par
+\noindent
+\hypertarget{ref-fedorova}{[3]} С. В. Федорова.
+Электрический привод. Методические указания.
+Технический университет УГМК, 2021. Работа № 4, § 3.
+URL: \url{https://eduugmk.com/data/13.03.02_%D0%91%D0%AD%D0%BD/mkd/3%2B%2B%D1%8D%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D1%85%D0%BE%D0%B7%D1%8F%D0%B9%D1%81%D1%82%D0%B2%D0%BE/%D0%AD%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9%20%D0%BF%D1%80%D0%B8%D0%B2%D0%BE%D0%B4/%D0%9B%D0%A0%20%D0%AD%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9%20%D0%BF%D1%80%D0%B8%D0%B2%D0%BE%D0%B4.pdf#page=46} \mbox{(дата обращения: 09.12.2026)}.\par
+\noindent
+\hypertarget{ref-correll}{[4]} Н. Коррелл.
+\textenglish{Introduction to Autonomous Robots}.
+§ 3.2.2, кинематика колёсной платформы.
+URL: \url{https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Introduction_to_Autonomous_Robots_(Correll)/03:_Forward_and_Inverse_Kinematics/3.02:_Forward_kinematics_of_selected_Mechanisms} \mbox{(дата обращения: 09.12.2026)}.\par
+\noindent
+\hypertarget{ref-kirichenko}{[5]} Н. А. Кириченко, К. М. Крымский.
+Общая физика. Механика. М.: МФТИ, 2013. § 9.1, с. 87–89.
+Карточка издания в электронной библиотеке МФТИ.
+URL: \url{https://books.mipt.ru/book/301245} \mbox{(дата обращения: 09.12.2026)}.\par
+\noindent
+\hypertarget{ref-columbia}{[6]} Columbia University, CS W4733.
+Differential Drive Robots, § 1, вывод кинематики.
+URL: \url{https://www.cs.columbia.edu/~allen/F17/NOTES/icckinematics.pdf} \mbox{(дата обращения: 09.12.2026)}.\par
+}
+\end{document}

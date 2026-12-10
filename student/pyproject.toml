@@ -1,0 +1,8 @@
+[project]
+name = "burger-mujoco-labs"
+version = "0.1.0"
+requires-python = ">=3.10,<3.13"
+
+[dependency-groups]
+lab = ["mujoco==3.17.0"]
+notebooks = [{include-group = "lab"}, "jupyterlab", "matplotlib"]
